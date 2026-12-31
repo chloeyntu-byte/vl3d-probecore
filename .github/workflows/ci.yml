@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    container: python:${{ matrix.python }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.6', '3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install setuptools wheel numpy
+      - run: python -m pip install .
+      - name: The core by itself
+        run: python -m tests.harness
+      - run: python -m pip install git+https://github.com/chloeyntu-byte/vl3d-rcprobe git+https://github.com/chloeyntu-byte/vl3d-iprobe
+      - run: python -m probecore doctor
+      - name: With the feature packs
+        run: python -m tests.harness
+        env:
+          REQUIRE_PACKS: 1
+
+  suite:
+    name: All plugins together
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: vl3d-probecore
+      - run: |
+          for url in https://github.com/chloeyntu-byte/vl3d-rcprobe https://github.com/chloeyntu-byte/vl3d-iprobe https://github.com/chloeyntu-byte/vl3d-emprobe; do git clone --depth 1 "$url"; done
+          git clone --depth 1 --branch v1.3.0 https://github.com/chloeyntu-byte/layout-3d-viewer viewer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy scipy -e ./vl3d-probecore -e ./vl3d-rcprobe -e ./vl3d-iprobe
+      - run: npm ci
+        working-directory: viewer
+      - run: ./vl3d-probecore/suite/run_all.sh --browser
+        env:
+          PYTHON: python
+          VL3D_ROOT: ${{ github.workspace }}/viewer
+          PLAYWRIGHT_CORE: ${{ github.workspace }}/viewer/node_modules/playwright-core
+          CHROMIUM_BIN: /usr/bin/google-chrome

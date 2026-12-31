@@ -1,0 +1,37 @@
+# FICTIONAL EMX-style process file for RC Probe tests. Layer numbers, names and values are
+# made up (textbook copper / SiO2-like numbers on an invented 1-poly 4-metal stack).
+assume microns
+define subh = 200
+define pthick = 0.15
+define poly = L2T0
+define m1 = L11T0
+define m2 = L12T0
+define m3 = L13T0
+define m4 = L14T0
+define cont = count(L3T0)
+define diff = L1T0*L5T0
+layer subh 11.9 1 10 ohm-cm
+  position subh - 0.05
+  conductor 0.05 9 ohm/sq diff
+layer 0.30 3.9
+  position 0.15
+  conductor pthick 8 ohm/sq poly
+layer 0.50 3.9
+layer 0.30 3.6
+  conductor 0.30 5.8e7 m1
+layer 0.40 3.6
+layer 0.30 3.6
+  conductor 0.30 5.8e7 m2
+layer 0.40 3.6
+layer 0.30 3.6
+  conductor 0.30 5.8e7 m3
+layer 0.70 3.6
+layer 2.00 4.1
+  conductor 2.0 0.0175 ohm/sq m4
+layer 4.8 4.1 name passivation
+layer infinity 1
+via poly m1 15 ohms/via cont*poly
+via diff m1 20 ohms/via cont*diff
+via m1 m2 2 ohm/via L31T0
+via m2 m3 2 ohm/via L32T0
+via m3 m4 0.5 ohm/via L33T0

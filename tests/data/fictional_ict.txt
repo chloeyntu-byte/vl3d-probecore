@@ -1,0 +1,22 @@
+# FICTIONAL ICT-style stack for RC Probe tests: invented names and values only.
+process "fictional_4m" {
+    background_dielectric_constant 1.0
+    temperature 25.0
+}
+dielectric "GOX"  { dielectric_constant 3.9  height 0.0  thickness 0.30 }
+conductor "POLY"  { height 0.30 thickness 0.15 sheet_resistance 8.0 min_width 0.10 min_spacing 0.15 }
+dielectric "ILD0" { dielectric_constant 3.9  height 0.30 thickness 0.50 }
+dielectric "ILD1" { dielectric_constant 3.6  height 0.80 thickness 0.30 }
+conductor "M1"    { height 0.80 thickness 0.30 resistivity 0.0174 min_width 0.15 min_spacing 0.15 temp_tc1 3.5e-3 }
+dielectric "IMD1" { dielectric_constant 3.6  height 1.10 thickness 0.70 }
+conductor "M2"    { height 1.50 thickness 0.30 resistivity 0.0174 }
+dielectric "IMD2" { dielectric_constant 3.6  height 1.80 thickness 0.40 }
+dielectric "IMD2B" { dielectric_constant 3.6 height 1.50 thickness 0.30 }
+conductor "M3"    { height 2.20 thickness 0.30 resistivity 0.0174 }
+dielectric "IMD3" { dielectric_constant 3.6  height 2.20 thickness 1.00 }
+conductor "M4"    { height 3.20 thickness 2.00 sheet_resistance 0.0175 }
+dielectric "PASS" { dielectric_constant 4.1  height 3.20 thickness 6.80 }
+via "CONT" { bottom_layer "POLY" top_layer "M1" contact_resistance 15 area 0.0225 }
+via "V1"   { bottom_layer "M1" top_layer "M2" contact_resistance 2.0 area 0.04 }
+via "V2"   { bottom_layer "M2" top_layer "M3" contact_resistance 2.0 area 0.04 }
+via "V3"   { bottom_layer "M3" top_layer "M4" contact_resistance 0.5 area 0.16 }

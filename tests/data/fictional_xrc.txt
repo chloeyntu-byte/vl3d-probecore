@@ -1,0 +1,65 @@
+//
+// FICTIONAL rule-file excerpt for RC Probe tests (invented names and values).
+//
+// Technology name: fictional_4m
+//
+// Profile = field
+// Layers =  (field_base field_base_diel poly poly_diel metal1 ...)
+//
+//     Z-COORD        NAME TYPE THICKNESS   DIEL   WIDTH   SPACE
+//  --- 10.0000 --------------------------------------------------
+//  |          metal4_diel   D    4.8000   4.1000
+//  --- 5.2000 ---------------------------------------------------
+//  |               metal4   C    2.0000           1.0000  1.0000
+//  --- 3.2000 ---------------------------------------------------
+//
+//  --- 3.2000 ---------------------------------------------------
+//  |                 via3   V    0.7000           0.4000  0.4000  0.0000   metal3   metal4 0.0000
+//  --- 2.5000 ---------------------------------------------------
+//  |               metal3   C    0.3000           0.2000  0.2000
+//  --- 2.2000 ---------------------------------------------------
+//  |          metal2_diel   D    0.4000   3.6000
+//  --- 1.8000 ---------------------------------------------------
+//  |               metal2   C    0.3000           0.2000  0.2000
+//  --- 1.5000 ---------------------------------------------------
+//  |          metal1_diel   D    0.4000   3.6000
+//  --- 1.1000 ---------------------------------------------------
+//  |               metal1   C    0.3000           0.1500  0.1500
+//  --- 0.8000 ---------------------------------------------------
+//  |            poly_diel   D    0.3500   3.9000
+//  --- 0.4500 ---------------------------------------------------
+//  |                 poly   C    0.1500           0.1000  0.1500
+//  --- 0.3000 ---------------------------------------------------
+//  |      field_base_diel   D    0.3000   3.9000
+//  --- 0.0000 ---------------------------------------------------
+//  |           field_base   B    1.0000
+//  --- -1.0000 --------------------------------------------------
+//
+RESISTANCE SHEET metal4 [0.0175 0]
+RESISTANCE SHEET poly [8.0 0]
+RESISTANCE SHEET ndiff [9.0 0]
+RESISTANCE CONNECTION metal1 poly [0.3375 0]
+RESISTANCE CONNECTION metal1 ndiff [0.45 0]
+RESISTANCE CONNECTION metal2 metal1 [0.08 0]
+RESISTANCE CONNECTION metal3 metal2 [0.08 0]
+RESISTANCE CONNECTION metal4 metal3 [0.08 0]
+PEX TABLE STEPWISE NOM_RHO_metal1
+[
+    CORNERS(1) = { 0 }
+    VALUE(1) = { 0.0174 }
+]
+PEX TABLE PIECEWISE RHO_metal2
+[
+    CORNERS(1) = { 0 }
+    WIDTHS(2) = { 0.2 1.0 }
+    SPACINGS(2) = { 0.2 1.0 }
+    VALUE(4) = { 0.0200 0.0190 0.0180 0.0175 }
+]
+PEX TABLE STEPWISE NOM_RHO_metal3
+[
+    CORNERS(1) = { 0 }
+    VALUE(1) = { 0.0174 }
+]
+#DECRYPT 1 2
+FICTIONAL-OPAQUE-BLOCK
+#ENDCRYPT
