@@ -9,6 +9,8 @@ install it together with one of the plugins, and their READMEs say how.
 
 ## The suite
 
+![Layout 3D Viewer is the engine; RCprobe, Iprobe and EMprobe add analysis to it; RCprobe and Iprobe share the Python backend probecore; EMprobe runs in the browser only](docs/suite.svg)
+
 | Plugin | Question | Runs in |
 |---|---|---|
 | **[RCprobe](https://github.com/chloeyntu-byte/vl3d-rcprobe)** | How much R and C does this net have, to what, and where does it come from? | browser + Python |
@@ -123,6 +125,8 @@ process and one index for all, and the same questions to it. `tests/run_all.sh` 
 
 probecore 是 Layout 3D Viewer 两个插件共用的 Python 后端：**[RCprobe](https://github.com/chloeyntu-byte/vl3d-rcprobe)**（寄生 R、C）和 **[Iprobe](https://github.com/chloeyntu-byte/vl3d-iprobe)**（仿真电流与电流密度）。
 它把版图读入并索引一次供两者共用，跟随版图改动，读工艺文件，解片电阻网络，并在本机提供服务。它自己不做任何分析，随插件一起安装。
+
+![Layout 3D Viewer 是引擎，RCprobe、Iprobe、EMprobe 三个插件往上加分析功能；RCprobe 和 Iprobe 共用 Python 后端 probecore，EMprobe 只在浏览器里运行](docs/suite.svg)
 
 三个插件一起装：需要 Linux、git、Node.js 18 以上、Python 3.6 以上。整段粘贴到 `bash` 里执行（平时用 csh / tcsh 的先输入 `bash`），查看器、Python 环境和插件都装在当前目录里。
 
