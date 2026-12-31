@@ -41,7 +41,7 @@ jobs:
           path: vl3d-probecore
       - run: |
           for url in https://github.com/chloeyntu-byte/vl3d-rcprobe https://github.com/chloeyntu-byte/vl3d-iprobe https://github.com/chloeyntu-byte/vl3d-emprobe; do git clone --depth 1 "$url"; done
-          git clone --depth 1 --branch v1.3.0 https://github.com/chloeyntu-byte/layout-3d-viewer viewer
+          git clone --depth 1 --branch v1.3.1 https://github.com/chloeyntu-byte/layout-3d-viewer viewer
       - uses: actions/setup-node@v4
         with:
           node-version: 22

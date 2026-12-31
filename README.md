@@ -23,10 +23,10 @@ All of them are fast estimates for layout iteration, not sign-off.
 
 | Package | Version | Needs |
 |---|---|---|
-| [vl3d-probecore](https://github.com/chloeyntu-byte/vl3d-probecore) | 0.1.0 | Python ≥ 3.6, numpy ≥ 1.19 |
-| [vl3d-rcprobe](https://github.com/chloeyntu-byte/vl3d-rcprobe) | 0.1.0 | vl3d-probecore >=0.1, <0.2; viewer ≥ 1.3.0 |
-| [vl3d-iprobe](https://github.com/chloeyntu-byte/vl3d-iprobe) | 0.1.0 | vl3d-probecore >=0.1, <0.2; viewer ≥ 1.3.0 |
-| [vl3d-emprobe](https://github.com/chloeyntu-byte/vl3d-emprobe) | 0.1.0 | viewer ≥ 1.3.0 |
+| [vl3d-probecore](https://github.com/chloeyntu-byte/vl3d-probecore) | 0.1.1 | Python ≥ 3.6, numpy ≥ 1.19 |
+| [vl3d-rcprobe](https://github.com/chloeyntu-byte/vl3d-rcprobe) | 0.1.1 | vl3d-probecore >=0.1, <0.2; viewer ≥ 1.3.0 |
+| [vl3d-iprobe](https://github.com/chloeyntu-byte/vl3d-iprobe) | 0.1.1 | vl3d-probecore >=0.1, <0.2; viewer ≥ 1.3.0 |
+| [vl3d-emprobe](https://github.com/chloeyntu-byte/vl3d-emprobe) | 0.1.1 | viewer ≥ 1.3.0 |
 
 A pack made for another version of the core is refused with the reason, when it is installed and when the backend starts. Viewer 1.3.0 is the first one with
 what the plugins build on: the task area that shows every wait, and the technology table that can be filled in by hand. An older viewer does not load them and says why.

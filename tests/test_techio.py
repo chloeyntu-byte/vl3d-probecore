@@ -399,6 +399,46 @@ def test_cut_size_measured_from_layout_for_area_resistance():
     assert any('measured from the layout' in a for a in tech.layer('V1').assumed)
 
 
+# What viewer 1.3.0 accepts in a layer profile (its tools/pdk_profile.py). It refuses a file with any other field when it opens an OA library.
+PROFILE_FIELDS = set(('schemaVersion', 'id', 'version', 'extends', 'match', 'preferences', 'defaults', 'rules', 'auxiliary', 'streamLayers', 'dielectrics',
+                      'substrate', 'electricalExtras'))
+LAYER_FIELDS = set(('kind', 'semantic', 'routing', 'defaultVisible', 'metal', 'lowerMetal', 'upperMetal', 'lowerLayer', 'upperLayer', 'lowerLayers',
+                    'upperLayers', 'stackIndex', 'thicknessUm', 'thicknessSource', 'zBottomUm', 'zTopUm', 'approximate', 'conductivitySPerM',
+                    'sheetResistanceOhmSq', 'resistancePerCutOhm', 'cutSizeUm', 'electrical'))
+
+
+def test_a_written_profile_is_one_the_viewer_takes():
+    path = lambda name: os.path.join(DATA, name)
+    docs = [convert_one('emx', path('fictional_emx.txt')), convert_one('ict', path('fictional_ict.txt')), convert_one('itf', path('fictional_itf.txt')),
+            convert_one('calibre', path('fictional_xrc.txt')), convert([('auto', path('fictional_emx.txt')), ('auto', path('fictional_xrc.txt'))])]
+    with open(os.path.join(HERE, 'examples', 'generic.tech.json')) as handle:
+        docs.append(dict(json.load(handle), name='my process (rev 2)'))
+    profiles = [emit_profile(d) for d in docs]
+    cuts = 0
+    for prof in profiles:
+        assert not set(prof) - PROFILE_FIELDS and re.match(r'^[A-Za-z0-9_.:+-]+$', prof['id']), prof['id']
+        for layer in prof['streamLayers'].values():
+            assert not set(layer) - LAYER_FIELDS - set(('name', 'purpose', 'color')), layer
+        for rule in prof['rules']:
+            assert set(rule) == set(('layers', 'properties')) and not set(rule['properties']) - LAYER_FIELDS, rule
+        for layer in list(prof['streamLayers'].values()) + [r['properties'] for r in prof['rules']]:
+            if layer['kind'] in ('via', 'contact'):                      # what a cut connects is said by its end points
+                assert (layer.get('lowerLayer') or layer.get('lowerLayers')) and (layer.get('upperLayer') or layer.get('upperLayers')), layer
+                cuts += 1
+    assert cuts and profiles[-1]['id'] == 'my-process-rev-2'
+    tool = os.path.join(os.environ.get('VL3D_ROOT') or '', 'tools', 'pdk_profile.py')
+    if os.path.isfile(tool):                                             # the viewer's own check, where there is a viewer
+        tmp = tempfile.mkdtemp(prefix='rcprobe-test-')
+        try:
+            for k, prof in enumerate(profiles):
+                name = os.path.join(tmp, '%d.json' % k)
+                with open(name, 'w') as handle:
+                    json.dump(prof, handle)
+                subprocess.check_output([sys.executable, tool, '--check', name], stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_cli_tech_convert_check_suggest_and_doctor():
     import rcprobe.cli  # noqa: F401  the last steps are RCprobe's commands
     tmp = tempfile.mkdtemp(prefix='rcprobe-test-')

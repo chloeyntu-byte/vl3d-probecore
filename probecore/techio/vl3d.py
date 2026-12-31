@@ -6,10 +6,12 @@
   Probe use one set of numbers: ``streamLayers`` entries for layers that declare their
   stream layer (``gds``), ``rules`` entries (matched by name) for the others, plus
   ``dielectrics``, ``substrate`` and ``electricalExtras``. Only fields documented in the
-  VL3D layer-profile format are written; rho(width) and ``cutBy`` go into the free-form
-  ``electrical`` object.
+  VL3D layer-profile format are written (the viewer refuses a file with any other one);
+  rho(width) and ``cutBy`` go into the free-form ``electrical`` object.
 """
 from __future__ import division
+
+import re
 
 from ..tech import gds_key, load_tech
 
@@ -25,6 +27,17 @@ def profile_to_tech(profile, source_name=''):
         layer.pop('assumed', None)
     doc['assumed'] = []
     return doc
+
+
+def _profile_id(name):
+    """The viewer takes letters, digits and ``_.:+-``; a name may come from a file name."""
+    return re.sub(r'[^A-Za-z0-9_.:+-]+', '-', str(name or '')).strip('-') or 'rcprobe-tech'
+
+
+def _names(layer, field):
+    """``lowerLayer`` / ``lowerLayers`` of a cut: a technology document may have either form, each a name or a list."""
+    value = layer.get(field + 's') or layer.get(field) or []
+    return [str(n).upper() for n in ([value] if isinstance(value, str) else value)]
 
 
 def emit_profile(doc, profile_id=None, layer_map=None):
@@ -84,8 +97,7 @@ def emit_profile(doc, profile_id=None, layer_map=None):
             if layer.get(key) is not None:
                 entry[key] = layer[key]
         if kind in ('via', 'contact'):
-            lows = [n.upper() for n in layer.get('lowerLayers') or []]
-            ups = [n.upper() for n in layer.get('upperLayers') or []]
+            lows, ups = _names(layer, 'lowerLayer'), _names(layer, 'upperLayer')
             if len(lows) == 1:
                 entry['lowerLayer'] = lows[0]
             elif lows:
@@ -94,7 +106,6 @@ def emit_profile(doc, profile_id=None, layer_map=None):
                 entry['upperLayer'] = ups[0]
             elif ups:
                 entry['upperLayers'] = ups
-            entry['connectivitySource'] = 'explicit-stream-map'
         free = {}
         if layer.get('rhoVsWidth'):
             free['rhoVsWidth'] = layer['rhoVsWidth']
@@ -115,7 +126,7 @@ def emit_profile(doc, profile_id=None, layer_map=None):
         else:
             props = dict((k, v) for k, v in entry.items() if k not in ('name', 'purpose'))
             rules.append({'layers': [entry['name']], 'properties': props})
-    profile = {'schemaVersion': 1, 'id': profile_id or str(doc.get('name') or 'rcprobe-tech'), 'version': 1,
+    profile = {'schemaVersion': 1, 'id': _profile_id(profile_id or doc.get('name')), 'version': 1,
                'extends': 'generic',
                'match': {'technologyLibraries': [], 'aliases': [], 'designLibraries': [], 'layerSignatures': []},
                'streamLayers': stream, 'rules': rules}

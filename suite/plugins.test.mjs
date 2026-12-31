@@ -81,6 +81,30 @@ test('every probe plugin asks for the same session: file or inline layout, profi
   assert.deepEqual((await ip.sessionRequest(roles, ip.conventions(roles))).body, edited);
   assert.deepEqual([edited.techPath, edited.tech.layers.map((l) => l.name), edited.tech.aliases.D9], [undefined, ['M1', 'NW'], 'M1']);
   assert.notEqual(ip.sessionConventions(roles), ip.sessionConventions(viewer('/a.json', '/p.json')));
+  // an imported profile names one layer below the contacts; they land on poly and on diffusion all the same
+  const wires = viewer('/a.json', null);
+  const row = (name, role, more = {}) => ({ name, role, zBottomUm: 0, zTopUm: 1, sources: user, ...more });
+  wires.tech = { export: () => ({ layers: [row('OD', 'active'), row('PO', 'poly'), row('CO', 'contact', { lowerLayer: 'PO', upperLayer: 'M1' }), row('M1', 'metal'), row('V1', 'via', { lowerLayer: 'M1', upperLayer: 'M2' }), row('M2', 'metal'),
+    row('CT', 'contact', { lowerLayer: 'M1', upperLayer: 'M2' })], aliases: {} }) };
+  rc.forgetLink(); rc.forgetSessions();
+  await rc.ensureSession(wires, { session: async (body) => { edited = body; return { sessionId: 's' }; } }, rc.modeSettings(wires, {}));
+  assert.deepEqual((await ip.sessionRequest(wires, ip.conventions(wires))).body, edited);
+  const below = Object.fromEntries(edited.tech.layers.map((l) => [l.name, [l.lowerLayer, l.lowerLayers]]));
+  assert.deepEqual([below.CO, below.V1, below.CT], [['PO', ['OD', 'PO']], ['M1', undefined], ['M1', undefined]]);
+  // a viewer that keeps all of them: its lists count, for contacts and for vias, edited or not
+  const several = viewer('/a.json', null);
+  const drawn = [{ name: 'M5', semantic: 'metal', zBottomUm: 0, zTopUm: 1 }, { name: 'V5', semantic: 'via', zBottomUm: 1, zTopUm: 2, lowerLayer: 'M5', lowerLayers: ['M5', 'PLATE'], upperLayer: 'M6' }];
+  several.stack.layers = () => drawn;
+  const listed = [row('OD', 'active'), row('OD2', 'active'), row('PO', 'poly'), row('CO', 'contact', { lowerLayer: 'PO', lowerLayers: ['PO', 'OD'], upperLayer: 'M1' }), row('CP', 'contact', { lowerLayer: 'OD', upperLayer: 'M1' }),
+    row('V5', 'via', { lowerLayer: 'M5', lowerLayers: ['M5', 'PLATE'], upperLayer: 'M6', upperLayers: ['M6', 'M7'] })];
+  const ends = (body) => Object.fromEntries(body.tech.layers.map((l) => [l.name, [l.lowerLayers, l.upperLayers]]));
+  for (const [tech, wanted] of [[undefined, { V5: [['M5', 'PLATE'], undefined] }],
+    [{ export: () => ({ layers: listed, aliases: {} }) }, { CO: [['PO', 'OD'], undefined], CP: [['OD', 'OD2', 'PO'], undefined], V5: [['M5', 'PLATE'], ['M6', 'M7']] }]]) {
+    several.tech = tech; rc.forgetLink(); rc.forgetSessions();
+    await rc.ensureSession(several, { session: async (body) => { edited = body; return { sessionId: 's' }; } }, rc.modeSettings(several, {}));
+    assert.deepEqual((await ip.sessionRequest(several, ip.conventions(several))).body, edited);
+    const got = ends(edited); for (const [name, value] of Object.entries(wanted)) assert.deepEqual(got[name], value, name);
+  }
   // a technology file chosen in Iprobe holds for RCprobe, too
   const [api] = cases[0];
   rc.forgetLink();
